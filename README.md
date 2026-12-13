@@ -59,9 +59,9 @@ A recipient the owner has paid before passes, and so does a recipient that holds
 
 The key lives on the server, never in the APK. Responses are cached on the server so one phone can't burn through the rate limit. If CoinGecko is unavailable the checks still run and the response says `priceDataOk: false`.
 
-## How Solana is used
+## How Solana Mobile is used
 
-- **Connect and sign** through Mobile Wallet Adapter with the Seeker connect button. The app never holds a key.
+- **Connect and sign** with the Seeker Connect button and Mobile Wallet Adapter. Every send is checked first, then handed to the phone's own wallet to sign, so the app never holds a key. On a Seeker that's Seed Vault Wallet; on other phones it's Phantom or Solflare.
 - **Transfers** of SOL and USDC are built in the app: a System Program transfer, or an idempotent associated token account create followed by `transferChecked`. The token account derivation is tested against a real mainnet account.
 - **History and balances** come from Solana RPC on the server: signatures, parsed transactions and token accounts, on mainnet or devnet.
 - **Seeker Genesis Tokens** are read with Solana Mobile's own `@solana-mobile/skr-genesis-token` library. It checks that a wallet holds a Token-2022 token that is a member of the Seeker Genesis group, so a token that only copies the name doesn't count. Genesis Tokens only exist on mainnet, so this check always reads mainnet, even when you send on devnet.
