@@ -143,3 +143,16 @@ describe("transfer parsing", () => {
     expect(out[1]).toMatchObject({ mint: SOL, amount: 1e-9 });
   });
 });
+
+describe("Seeker owners", () => {
+  const profile = buildProfile(OWNER, history, markets, canonical, rates);
+  const base = { profile, recipientKind: "wallet" as const, recipientMarket: null, mint: USDC, amount: 100, markets, canonical, rates };
+
+  it("marks a verified Seeker owner and blocks a copy of one", () => {
+    const real = checkSend({ ...base, recipient: GATE, seeker: { recipient: { member: 4821 }, twin: null } });
+    expect(real.checks.find((c) => c.id === "seeker")?.level).toBe("pass");
+    expect(real.verdict).toBe("pass");
+    const copy = checkSend({ ...base, recipient: FAKE, seeker: { recipient: null, twin: { member: 4821 } } });
+    expect(copy.checks.find((c) => c.id === "seeker")?.level).toBe("block");
+  });
+});
