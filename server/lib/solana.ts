@@ -9,7 +9,7 @@ const isPublic = (url: string) => /api\.(mainnet-beta|devnet)\.solana\.com/.test
 
 export const SOL = "SOL";
 const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLaHGuxsLvwAKsGBzJbr";
+const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 export const isSolanaAddress = (s: string) => BASE58.test(s.trim());
