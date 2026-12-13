@@ -1,27 +1,105 @@
-import { NetworkFeatureIndex } from '@/features/network/network-feature-index'
-import { AccountFeatureIndex } from '@/features/account/account-feature-index'
-import { AppConfig } from '@/constants/app-config'
-import { Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import React from 'react'
-import { appStyles } from '@/constants/app-styles'
+import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
+import { useQuery } from '@tanstack/react-query'
+import { Href, router } from 'expo-router'
+import { ComponentType } from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { CodeIcon, CoinsIcon, ContactsIcon, EyeIcon, InboxIcon, SendIcon, ShieldIcon } from '@/components/icons'
+import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { Button, Card, Pill, Screen } from '@/components/ui'
+import { Brand } from '@/constants/brand'
+import { colors, mono, ui } from '@/constants/theme'
+import { useNetwork } from '@/features/network/use-network'
+import { short } from '@/utils/lookalike'
 
-export default function HomeScreen() {
+const tiles: { title: string; note: string; href: Href; Icon: ComponentType<{ size?: number; color?: string }> }[] = [
+  { title: 'Send safely', note: 'Checked before you sign', href: '/send', Icon: SendIcon },
+  { title: 'Trusted contacts', note: 'People you really pay', href: '/contacts', Icon: ContactsIcon },
+  { title: 'Poison inbox', note: 'Fake senders in your history', href: '/inbox', Icon: InboxIcon },
+  { title: 'Token check', note: 'Real tokens vs copies', href: '/tokens', Icon: CoinsIcon },
+  { title: 'Watch a wallet', note: 'Look up any address', href: '/watch', Icon: EyeIcon },
+  { title: 'For developers', note: 'Add these checks to a wallet', href: '/developers', Icon: CodeIcon },
+]
+
+export default function Home() {
+  const { account, connect, disconnect, client } = useSeekerWallet()
+  const { selectedNetwork, networks, setSelectedNetwork } = useNetwork()
+  const balance = useQuery({
+    queryKey: ['balance', selectedNetwork.id, account?.address],
+    enabled: !!account,
+    queryFn: async () => Number((await client.rpc.getBalance(account!.address).send()).value) / 1e9,
+  })
+  const other = networks.find((n) => n.id !== selectedNetwork.id)
+
   return (
-    <SafeAreaView style={appStyles.screen}>
-      <View style={appStyles.stack}>
-        <Text style={appStyles.title}>App Config</Text>
-        <View style={appStyles.card}>
-          <Text>
-            Name <Text style={{ fontWeight: 'bold' }}>{AppConfig.identity.name}</Text>
-          </Text>
-          <Text>
-            URL <Text style={{ fontWeight: 'bold' }}>{AppConfig.identity.uri}</Text>
-          </Text>
+    <Screen edges={['top', 'bottom']}>
+      <View style={[ui.row, { marginTop: 8 }]}>
+        <ShieldIcon size={34} />
+        <View style={{ flex: 1 }}>
+          <Text style={ui.h1}>{Brand.name}</Text>
+          <Text style={ui.muted}>{Brand.tagline}</Text>
         </View>
-        <AccountFeatureIndex />
-        <NetworkFeatureIndex />
       </View>
-    </SafeAreaView>
+
+      <Card>
+        {account ? (
+          <View style={{ gap: 10 }}>
+            <View style={[ui.row, { justifyContent: 'space-between' }]}>
+              <Text style={ui.label}>Your wallet</Text>
+              <Pill text={selectedNetwork.label} tone={selectedNetwork.id === 'solana:mainnet' ? 'caution' : 'pass'} />
+            </View>
+            <Text style={{ color: colors.text, fontFamily: mono, fontSize: 15 }}>{short(account.address, 6)}</Text>
+            <Text style={ui.body}>
+              {balance.data === undefined ? 'Reading balance…' : `${balance.data.toFixed(4)} SOL`}
+            </Text>
+            <View style={[ui.row]}>
+              <View style={{ flex: 1 }}>
+                <Button kind="ghost" title="Disconnect" onPress={() => void disconnect()} />
+              </View>
+              {other ? (
+                <View style={{ flex: 1 }}>
+                  <Button kind="ghost" title={`Use ${other.label}`} onPress={() => setSelectedNetwork(other)} />
+                </View>
+              ) : null}
+            </View>
+          </View>
+        ) : (
+          <View style={{ gap: 10 }}>
+            <Text style={ui.body}>Connect your wallet to check sends, build your contacts and scan your history.</Text>
+            <SeekerConnectButton
+              enabled={!account}
+              onPress={() => connect().catch(console.warn)}
+              style={{ height: 56 }}
+              testID="connect-with-seeker"
+            />
+            <Text style={ui.muted}>
+              Using {selectedNetwork.label}. Switch your wallet app to the same network.
+              {other ? ' ' : ''}
+              {other ? (
+                <Text style={{ color: colors.accent }} onPress={() => setSelectedNetwork(other)}>
+                  Use {other.label} instead
+                </Text>
+              ) : null}
+            </Text>
+          </View>
+        )}
+      </Card>
+
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {tiles.map(({ title, note, href, Icon }) => (
+          <Pressable
+            key={title}
+            onPress={() => router.push(href)}
+            style={({ pressed }) => [
+              ui.card,
+              { width: '47%', flexGrow: 1, opacity: pressed ? 0.8 : 1, minHeight: 112 },
+            ]}
+          >
+            <Icon size={26} color={colors.accent} />
+            <Text style={ui.h2}>{title}</Text>
+            <Text style={ui.muted}>{note}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Screen>
   )
 }
