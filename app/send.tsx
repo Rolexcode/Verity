@@ -14,6 +14,7 @@ import {
   ErrorText,
   Field,
   money,
+  Pill,
   Screen,
 } from '@/components/ui'
 import { STABLES } from '@/constants/app-config'
@@ -141,6 +142,7 @@ export default function SendScreen() {
         />
         {recipient && !valid ? <Text style={{ color: colors.danger }}>That isn’t a Solana address.</Text> : null}
         {exact ? <Text style={{ color: colors.pass }}>Saved contact: {exact.name}</Text> : null}
+        {result?.recipientSeeker ? <Pill text={`Seeker owner #${result.recipientSeeker.member}`} tone="pass" /> : null}
         {twin ? (
           <CheckRow
             level="block"
@@ -183,6 +185,11 @@ export default function SendScreen() {
           <Text style={[ui.h2, { color: levelColor[verdict] }]} testID="send-verdict">
             {headline[verdict]}
           </Text>
+          {verdict === 'block' && result.valueNgn !== null ? (
+            <Text style={[ui.body, { fontWeight: '700' }]}>
+              If this is a copycat, it is waiting for your {money.ngn(result.valueNgn)}.
+            </Text>
+          ) : null}
           <Text style={ui.body}>
             {amount} {token}
             {result.valueUsd !== null ? ` is about ${money.usd(result.valueUsd)}` : ''}

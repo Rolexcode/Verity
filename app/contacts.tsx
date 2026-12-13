@@ -19,6 +19,7 @@ import {
 import { colors, mono, ui } from '@/constants/theme'
 import { useApi } from '@/features/api/use-api'
 import { matchContact, useContacts } from '@/features/contacts/use-contacts'
+import { useSeekerBadges } from '@/features/seeker/use-seeker-badges'
 import { isSolanaAddress, short } from '@/utils/lookalike'
 
 export default function ContactsScreen() {
@@ -26,6 +27,7 @@ export default function ContactsScreen() {
   const { account } = useSeekerWallet()
   const { api, cluster } = useApi()
   const { contacts, add, addMany, remove } = useContacts()
+  const { badges } = useSeekerBadges(contacts.map((c) => c.address))
   const [name, setName] = useState('')
   const [address, setAddress] = useState(params.address ?? '')
   const typed = address.trim()
@@ -70,7 +72,8 @@ export default function ContactsScreen() {
     <Screen>
       <Text style={ui.muted}>
         Contacts live only on this phone. Every send is compared against them, so a lookalike of someone you pay gets
-        caught even without a network connection.
+        caught even without a network connection. Contacts who own a Seeker get a badge from their Seeker Genesis Token,
+        which a copycat address can’t have.
       </Text>
 
       <Card>
@@ -136,6 +139,7 @@ export default function ContactsScreen() {
             <Text style={ui.body}>{c.name}</Text>
             <Text style={{ color: colors.muted, fontFamily: mono, fontSize: 12 }}>{short(c.address, 6)}</Text>
           </View>
+          {badges[c.address] ? <Pill text={`Seeker #${badges[c.address]!.member}`} tone="pass" /> : null}
           {c.source === 'history' ? <Pill text="From history" /> : null}
           <Pressable hitSlop={10} onPress={() => router.push({ pathname: '/send', params: { to: c.address } })}>
             <SendIcon size={22} color={colors.accent} />

@@ -11,7 +11,7 @@ export interface TokenView {
 }
 
 export interface CheckResult {
-  id: 'recipient-kind' | 'lookalike' | 'planted' | 'history' | 'token' | 'amount'
+  id: 'recipient-kind' | 'lookalike' | 'planted' | 'history' | 'seeker' | 'token' | 'amount'
   level: Level
   title: string
   detail: string
@@ -23,6 +23,11 @@ export interface Rates {
   usdNgn: number | null
 }
 
+export interface SeekerBadge {
+  member: number
+  mint: string
+}
+
 export interface SendCheck {
   owner: string
   recipient: string
@@ -31,6 +36,7 @@ export interface SendCheck {
   amount: number
   cluster: Cluster
   priceDataOk: boolean
+  recipientSeeker: SeekerBadge | null
   verdict: Level
   checks: CheckResult[]
   valueUsd: number | null
@@ -126,6 +132,10 @@ export function createSafeSendClient({ baseUrl, fetch: f = fetch }: { baseUrl: s
       get<Scan>('scan', { owner, cluster, before }),
     tokens: (owner: string, { cluster = 'mainnet' }: { cluster?: Cluster } = {}) =>
       get<Tokens>('tokens', { owner, cluster }),
+    seekerBadges: (addresses: string[]) =>
+      get<{ results: Record<string, SeekerBadge | null> }>('seeker', { addresses: addresses.join(',') }).then(
+        (r) => r.results,
+      ),
   }
 }
 

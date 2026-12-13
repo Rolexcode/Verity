@@ -9,6 +9,7 @@ import { Button, Card, Pill, Screen } from '@/components/ui'
 import { Brand } from '@/constants/brand'
 import { colors, mono, ui } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
+import { useSeekerBadges } from '@/features/seeker/use-seeker-badges'
 import { short } from '@/utils/lookalike'
 
 const tiles: { title: string; note: string; href: Href; Icon: ComponentType<{ size?: number; color?: string }> }[] = [
@@ -29,6 +30,8 @@ export default function Home() {
     queryFn: async () => Number((await client.rpc.getBalance(account!.address).send()).value) / 1e9,
   })
   const other = networks.find((n) => n.id !== selectedNetwork.id)
+  const { badges } = useSeekerBadges(account ? [account.address] : [])
+  const badge = account ? badges[account.address] : null
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -48,6 +51,11 @@ export default function Home() {
               <Pill text={selectedNetwork.label} tone={selectedNetwork.id === 'solana:mainnet' ? 'caution' : 'pass'} />
             </View>
             <Text style={{ color: colors.text, fontFamily: mono, fontSize: 15 }}>{short(account.address, 6)}</Text>
+            {badge ? (
+              <Text style={{ color: colors.pass }}>
+                Verified Seeker owner, Genesis Token #{badge.member}. People who save you as a contact see this badge.
+              </Text>
+            ) : null}
             <Text style={ui.body}>
               {balance.data === undefined ? 'Reading balance…' : `${balance.data.toFixed(4)} SOL`}
             </Text>
