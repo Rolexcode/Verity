@@ -82,10 +82,11 @@ export default function ContactsScreen() {
             style={ui.input}
             value={name}
             onChangeText={setName}
+            testID="contact-name"
           />
         </Field>
         <Field label="Address">
-          <AddressInput value={address} onChangeText={setAddress} />
+          <AddressInput value={address} onChangeText={setAddress} testID="contact-address" />
         </Field>
         {exact ? <Text style={{ color: colors.muted }}>Already saved as {exact.name}.</Text> : null}
         {twin ? (
@@ -93,7 +94,7 @@ export default function ContactsScreen() {
             <AddressDiff entered={typed} trusted={twin.address} />
           </CheckRow>
         ) : null}
-        <Button title="Save contact" disabled={!valid || !!exact} onPress={() => void save()} />
+        <Button title="Save contact" disabled={!valid || !!exact} onPress={() => void save()} testID="contact-save" />
       </Card>
 
       {account ? (

@@ -19,7 +19,7 @@ export default function WatchScreen() {
       </Text>
       <Card>
         <Field label="Any Solana address">
-          <AddressInput value={address} onChangeText={setAddress} />
+          <AddressInput value={address} onChangeText={setAddress} testID="watch-address" />
         </Field>
         <View style={[ui.row]}>
           <View style={{ flex: 1 }}>
@@ -31,6 +31,7 @@ export default function WatchScreen() {
               title="Token check"
               disabled={!isSolanaAddress(owner)}
               onPress={() => open('/tokens', owner)}
+              testID="watch-tokens"
             />
           </View>
         </View>

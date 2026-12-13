@@ -53,7 +53,7 @@ snap
 shot 03-connected
 if hasg 'fakewallet' || hasg 'Disconnect' || hasg 'DISCONNECT'; then echo "PASS: connected"; else echo "FAIL: no connected state"; fi
 
-if [ -x e2e/demo.sh ]; then bash e2e/demo.sh "$OUT" || echo "demo script reported a failure"; fi
+if [ -f e2e/demo.sh ]; then bash e2e/demo.sh "$OUT" || echo "demo script reported a failure"; fi
 
 sleep 2
 kill $REC 2>/dev/null; sleep 3
