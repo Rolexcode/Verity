@@ -10,5 +10,9 @@
     "@types/node": "22.15.0",
     "typescript": "5.9.3",
     "vitest": "3.2.4"
+  },
+  "dependencies": {
+    "@solana-mobile/skr-genesis-token": "1.0.1",
+    "@solana/kit": "8.6.0"
   }
 }

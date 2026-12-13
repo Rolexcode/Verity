@@ -141,7 +141,7 @@ export function buildProfile(
 export type Level = "pass" | "caution" | "block";
 
 export interface CheckResult {
-  id: "recipient-kind" | "lookalike" | "planted" | "history" | "token" | "amount";
+  id: "recipient-kind" | "lookalike" | "planted" | "history" | "seeker" | "token" | "amount";
   level: Level;
   title: string;
   detail: string;
@@ -161,6 +161,15 @@ const fmtDate = (t: number | null) =>
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
+export function findTwin(profile: Profile, recipient: string): Counterparty | undefined {
+  return [...profile.counterparties.values()].find((c) => c.sentCount > 0 && isLookalike(c.address, recipient));
+}
+
+export interface SeekerFacts {
+  recipient: { member: number } | null;
+  twin: { member: number } | null;
+}
+
 export function checkSend(input: {
   profile: Profile;
   recipient: string;
@@ -171,6 +180,7 @@ export function checkSend(input: {
   markets: Map<string, TokenMarket>;
   canonical: CanonicalToken[];
   rates: Rates;
+  seeker?: SeekerFacts;
 }): SendCheck {
   const { profile, recipient, recipientKind, mint, amount, rates } = input;
   const checks: CheckResult[] = [];
@@ -210,8 +220,7 @@ export function checkSend(input: {
   }
 
   const counterparty = profile.counterparties.get(recipient);
-  const paid = [...profile.counterparties.values()].filter((c) => c.sentCount > 0);
-  const twin = paid.find((c) => isLookalike(c.address, recipient));
+  const twin = findTwin(profile, recipient);
   if (twin) {
     const { pre, suf } = sharedEnds(twin.address, recipient);
     checks.push({
@@ -254,6 +263,23 @@ export function checkSend(input: {
         detail: "Confirm the full address with the person through another channel before you send.",
       });
     }
+  }
+
+  const seeker = input.seeker;
+  if (seeker?.recipient) {
+    checks.push({
+      id: "seeker",
+      level: "pass",
+      title: "Verified Seeker owner",
+      detail: `This wallet holds Seeker Genesis Token #${seeker.recipient.member}. Each Seeker phone mints one into its own wallet, so a copycat would need a Seeker of their own to show it.`,
+    });
+  } else if (twin && seeker?.twin) {
+    checks.push({
+      id: "seeker",
+      level: "block",
+      title: "The real one is a Seeker owner. This one isn't",
+      detail: `${short(twin.address)} holds Seeker Genesis Token #${seeker.twin.member}. The address you entered holds none.`,
+    });
   }
 
   if (token.fakeStable) {

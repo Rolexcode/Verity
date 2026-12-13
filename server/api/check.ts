@@ -1,6 +1,7 @@
-import { checkSend } from "../lib/checks.js";
+import { checkSend, findTwin } from "../lib/checks.js";
 import { coingeckoAttribution, getTokenMarkets } from "../lib/coingecko.js";
 import { fail, json, loadContext } from "../lib/profile.js";
+import { getSeekerBadge } from "../lib/seeker.js";
 import { getAccountKind, isSolanaAddress, parseCluster, SOL } from "../lib/solana.js";
 
 export async function GET(request: Request) {
@@ -24,7 +25,13 @@ export async function GET(request: Request) {
       recipientKind === "token-mint" && cluster === "mainnet"
         ? ((await getTokenMarkets([recipient]).catch(() => null))?.get(recipient) ?? null)
         : null;
-    const result = checkSend({ ...ctx, recipient, recipientKind, recipientMarket, mint, amount });
+    const twin = findTwin(ctx.profile, recipient);
+    const [recipientBadge, twinBadge] = await Promise.all([
+      recipientKind === "wallet" ? getSeekerBadge(recipient).catch(() => null) : null,
+      twin ? getSeekerBadge(twin.address).catch(() => null) : null,
+    ]);
+    const seeker = { recipient: recipientBadge, twin: twinBadge };
+    const result = checkSend({ ...ctx, recipient, recipientKind, recipientMarket, mint, amount, seeker });
     return json({
       owner,
       recipient,
@@ -33,6 +40,7 @@ export async function GET(request: Request) {
       amount,
       cluster,
       priceDataOk: ctx.priceDataOk,
+      recipientSeeker: recipientBadge,
       ...result,
       attribution: coingeckoAttribution,
     });
