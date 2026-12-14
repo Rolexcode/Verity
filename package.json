@@ -1,6 +1,6 @@
 {
-  "name": "doublecheck",
-  "displayName": "Doublecheck",
+  "name": "verity",
+  "displayName": "Verity",
   "description": "Check a Solana recipient before you send: lookalike addresses, fake tokens and plain-money amounts, on the Seeker.",
   "main": "./index.js",
   "version": "1.0.0",

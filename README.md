@@ -1,10 +1,10 @@
-# Doublecheck
+# Verity
 
-Doublecheck is an Android app for the Solana Seeker that checks who you are about to pay before your wallet asks you to sign. It catches the copycat addresses behind address poisoning, tells you in naira and dollars how much you were about to lose, and marks the people you pay who own a Seeker, because that's something a copycat can't fake.
+Verity is an Android app for the Solana Seeker that checks who you are about to pay before your wallet asks you to sign. It catches the copycat addresses behind address poisoning, tells you in naira and dollars how much you were about to lose, and marks the people you pay who own a Seeker, because that's something a copycat can't fake.
 
 It also works on any Android phone with a Mobile Wallet Adapter wallet such as Phantom or Solflare.
 
-**Try it:** [download the APK](https://github.com/Rolexcode/doublecheck/releases/download/latest/doublecheck.apk) · **API:** https://doublecheck-api.vercel.app
+**Try it:** [download the APK](https://github.com/Rolexcode/verity/releases/download/latest/verity.apk) · **API:** https://verity-send.vercel.app
 
 ## The problem
 
@@ -17,7 +17,7 @@ It works on careful people:
 - In November 2025 a wallet that paid its Gate.io deposit address regularly sent **30,749.80 USDT** to a lookalike that had dusted it.
 - In December 2025 a wallet sent **1,176.73 SOL** to a lookalike of its Crypto.com deposit address.
 
-Both cases are in the app, so you can open the victim's wallet and see what Doublecheck would have shown before the send. The Gate.io wallet is still being targeted: its recent history has seven more USDT dust transfers from a second lookalike.
+Both cases are in the app, so you can open the victim's wallet and see what Verity would have shown before the send. The Gate.io wallet is still being targeted: its recent history has seven more USDT dust transfers from a second lookalike.
 
 Wallets show you the address. They don't tell you that it looks like someone else's. Checking whether a token is real is common now; checking whether the person is real, at the moment you send, is not.
 
@@ -28,9 +28,9 @@ Wallets show you the address. They don't tell you that it looks like someone els
 
 ## What it does
 
-1. **Send safely.** Enter an address and an amount. Before the wallet opens, Doublecheck compares the recipient with your contacts and your own payment history and shows the amount in dollars and naira. A send that looks like poisoning is blocked with a line like "If this is a copycat, it is waiting for your ₦42,327,047" (the Gate.io case at today's rate), and it needs a second, deliberate "Send anyway".
+1. **Send safely.** Enter an address and an amount. Before the wallet opens, Verity compares the recipient with your contacts and your own payment history and shows the amount in dollars and naira. A send that looks like poisoning is blocked with a line like "If this is a copycat, it is waiting for your ₦42,327,047" (the Gate.io case at today's rate), and it needs a second, deliberate "Send anyway".
 2. **Trusted contacts.** The addresses you really pay, saved on the phone. They can be imported from your history (leaving out anything that only ever sent you dust), and a lookalike of a contact is caught even with no internet connection.
-3. **Verified Seeker owners.** Every Seeker phone mints one Seeker Genesis Token into its owner's wallet, and that token can't be moved to another person. Doublecheck reads it for every contact and every recipient. A contact who owns a Seeker shows a "Seeker #N" badge, and if you're about to pay a lookalike of a Seeker owner, the check points out that the real one holds a Genesis Token and the address you pasted doesn't. An attacker can grind an address that looks the same, but they can't give it a Seeker.
+3. **Verified Seeker owners.** Every Seeker phone mints one Seeker Genesis Token into its owner's wallet, and that token can't be moved to another person. Verity reads it for every contact and every recipient. A contact who owns a Seeker shows a "Seeker #N" badge, and if you're about to pay a lookalike of a Seeker owner, the check points out that the real one holds a Genesis Token and the address you pasted doesn't. An attacker can grind an address that looks the same, but they can't give it a Seeker.
 4. **Poison inbox.** Reads your history and lists every transfer that pretends to be someone you've paid: lookalike senders, dust, and fake stablecoins. Each one is shown next to the real address with the differing characters highlighted.
 5. **Token check.** Your balance counting only SOL and real tokens. Tokens that borrow a stablecoin's name without its real mint are flagged as fake, and empty token accounts that are holding rent are pointed out.
 6. **Watch a wallet.** Run the inbox and token check on any address, read only. Useful for a parent's wallet, a client's treasury, or a company deposit address.
@@ -72,9 +72,9 @@ The key lives on the server, never in the APK. Responses are cached on the serve
 
 ### On a phone
 
-1. Install the [APK](https://github.com/Rolexcode/doublecheck/releases/download/latest/doublecheck.apk). Android will ask you to allow installs from your browser.
+1. Install the [APK](https://github.com/Rolexcode/verity/releases/download/latest/verity.apk). Android will ask you to allow installs from your browser.
 2. Install Phantom or Solflare and switch it to **devnet**. Get free devnet SOL from https://faucet.solana.com.
-3. Open Doublecheck and tap **Connect**. The home screen shows the network; it starts on devnet.
+3. Open Verity and tap **Connect**. The home screen shows the network; it starts on devnet.
 4. In **Trusted contacts**, save `8SnDMnwnkKdKNtiL5Tq1Zxaf86Wig9oSNjKkW2cMGNKH` as "Gate.io deposit". That is the real Gate.io address from the case above.
 5. In **Send safely**, paste the lookalike `8SnDSTuTzYmBs69W39iaoGyGVjHjeuRjgegH7BEMGNKH` and any amount. It is caught before you even tap Check.
 6. Send a small amount of devnet SOL to an address of your own to see a passing check and a real signature.
@@ -97,7 +97,7 @@ GET /api/seeker?addresses=<address>,<address>
 ```ts
 import { createSafeSendClient } from './sdk'
 
-const api = createSafeSendClient({ baseUrl: 'https://doublecheck-api.vercel.app' })
+const api = createSafeSendClient({ baseUrl: 'https://verity-send.vercel.app' })
 const result = await api.checkSend({ owner, recipient, amount, mint })
 
 if (result.verdict === 'block') {
