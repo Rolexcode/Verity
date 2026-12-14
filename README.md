@@ -6,6 +6,23 @@ It also works on any Android phone with a Mobile Wallet Adapter wallet such as P
 
 **Try it:** [download the APK](https://github.com/Rolexcode/verity/releases/download/latest/verity.apk) · **API:** https://verity-send.vercel.app
 
+<table>
+  <tr>
+    <td><img src="https://github.com/Rolexcode/verity/releases/download/screenshots/08-send-lookalike.png" width="200" alt="Send safely catching a lookalike of a saved contact"></td>
+    <td><img src="https://github.com/Rolexcode/verity/releases/download/screenshots/10-send-verdict-detail.png" width="200" alt="The send blocked, with the amount at risk in naira"></td>
+    <td><img src="https://github.com/Rolexcode/verity/releases/download/screenshots/04-poison-inbox.png" width="200" alt="Poison inbox on the Gate.io victim's wallet"></td>
+    <td><img src="https://github.com/Rolexcode/verity/releases/download/screenshots/07b-seeker-contact.png" width="200" alt="A contact with a Seeker badge"></td>
+  </tr>
+  <tr>
+    <td>A lookalike of a saved contact, caught before the wallet opens</td>
+    <td>The send is blocked, with the amount at risk in naira</td>
+    <td>Seven poisoning attempts in the Gate.io victim's history</td>
+    <td>A contact who owns a Seeker gets a badge</td>
+  </tr>
+</table>
+
+Screens from the emulator run in GitHub Actions, connected to Solana Mobile's fakewallet.
+
 ## The problem
 
 Most people don't type wallet addresses. They copy them, usually from their own transaction history, and they check the first and last few characters before sending.
