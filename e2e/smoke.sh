@@ -36,7 +36,8 @@ shot() { $ADB exec-out screencap -p > "$OUT/$1.png"; }
 $ADB install -r "$APK" || { echo "FAIL: app install"; exit 1; }
 $ADB install -r fakewallet-v1-debug.apk || { echo "FAIL: fakewallet install"; exit 1; }
 
-$ADB shell screenrecord --time-limit 170 /sdcard/run.mp4 &
+# screenrecord stops at three minutes, so the walk-through is recorded in parts.
+( i=1; while :; do $ADB shell screenrecord --time-limit 170 /sdcard/run-$i.mp4; i=$((i + 1)); done ) &
 REC=$!
 
 $ADB shell am start -n "$APP/.MainActivity"
@@ -57,6 +58,18 @@ if hasg 'fakewallet' || hasg 'Disconnect' || hasg 'DISCONNECT'; then echo "PASS:
 if [ -f e2e/demo.sh ]; then bash e2e/demo.sh "$OUT" || echo "demo script reported a failure"; fi
 
 sleep 2
-kill $REC 2>/dev/null; sleep 3
-$ADB pull /sdcard/run.mp4 "$OUT/run.mp4" >/dev/null 2>&1 || true
+kill $REC 2>/dev/null
+$ADB shell pkill -INT screenrecord >/dev/null 2>&1; sleep 4
+PARTS=()
+for i in 1 2 3 4 5; do
+  $ADB pull /sdcard/run-$i.mp4 "$OUT/run-$i.mp4" >/dev/null 2>&1 && PARTS+=("$OUT/run-$i.mp4")
+done
+if [ "${#PARTS[@]}" -gt 1 ]; then
+  command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; } >/dev/null 2>&1
+  printf "file '%s'\n" "${PARTS[@]##*/}" > "$OUT/parts.txt"
+  (cd "$OUT" && ffmpeg -v error -y -f concat -safe 0 -i parts.txt -c copy run.mp4) || cp "${PARTS[0]}" "$OUT/run.mp4"
+  rm -f "$OUT/parts.txt"
+elif [ "${#PARTS[@]}" -eq 1 ]; then
+  cp "${PARTS[0]}" "$OUT/run.mp4"
+fi
 $ADB logcat -d | tail -300 > "$OUT/logcat.txt"
