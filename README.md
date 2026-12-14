@@ -51,6 +51,8 @@ For a send from `owner` to `recipient`, the API reads the owner's recent transfe
 
 A recipient the owner has paid before passes, and so does a recipient that holds its own Genesis Token. A first payment to a new address is called out so the user knows to check it elsewhere.
 
+The app fails closed. The send button only appears once a check has come back, so if the API can't be reached there is nothing to sign. A block needs a second, deliberate tap, and a Seeker badge that can't be read counts as no badge, so it can never make a fake look trusted.
+
 ## How CoinGecko API is used
 
 - **Real token mints:** `/coins/{id}` for USDC, USDT and PYUSD, reading `platforms.solana`. That is the mint the token check and the send check treat as real. Anything else using those names is a fake.
@@ -149,6 +151,20 @@ npm test
 - `sdk/`: the TypeScript client for the API.
 - `server/`: the checking API.
 - `e2e/`: the emulator scripts run by `.github/workflows/android.yml`.
+
+## What works today
+
+- The API is live and the Gate.io case blocks: the copycat of the deposit address is flagged as a lookalike and the naira at risk is shown.
+- Seeker Genesis Tokens are read on mainnet. `D2ehKLUQApN8ZxcANjwuTJC7bk7BMJn2voofXy17tCrs` comes back as Genesis Token #20; the Gate.io victim's wallet comes back with none.
+- Every push builds the APK, publishes it as a release, and runs it on an Android emulator with Solana Mobile's fakewallet: connect, the send check, contacts, the inbox, the token check and the developer screen.
+- SOL and USDC transfers are built in the app, with the token account derivation tested against a real mainnet account. The emulator run stops before signing, so a signed devnet send is tested on a phone.
+
+## What it doesn't do
+
+- It doesn't run inside the wallet's own signing screen yet. A user who sends from another app isn't checked.
+- It can't catch a first payment to an attacker whose address doesn't look like anyone you've paid.
+- Seeker badges only exist on mainnet, so on devnet the badge comes from a real mainnet owner's address.
+- It doesn't recover money that's already gone.
 
 ## What's next
 
