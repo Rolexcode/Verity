@@ -94,7 +94,8 @@ jobs:
         with:
           name: emulator-evidence
           path: e2e-out/
-                - name: Publish the screenshots
+
+      - name: Publish the screenshots
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
