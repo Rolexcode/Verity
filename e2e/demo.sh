@@ -10,6 +10,7 @@ SNAP="$OUT/ui-demo.xml"
 GATE_VICTIM=5tCdfzYn6Tcxeuo26K6Ggs4twaR3eJZ9hegNMpX9RUr7
 GATE_REAL=8SnDMnwnkKdKNtiL5Tq1Zxaf86Wig9oSNjKkW2cMGNKH
 GATE_FAKE=8SnDSTuTzYmBs69W39iaoGyGVjHjeuRjgegH7BEMGNKH
+SEEKER_OWNER=D2ehKLUQApN8ZxcANjwuTJC7bk7BMJn2voofXy17tCrs
 HOME_MARK='Checked before you sign|People you really pay|Fake senders in your history|Look up any address|Add these checks'
 
 snap() {
@@ -93,6 +94,15 @@ type_into 'contact-address' "$GATE_REAL"
 tap 'contact-save'
 if wait_for 'text="1 saved"' 10; then step "contact saved"; else fail "contact saved"; fi
 shot 07-contacts
+
+# 3b. A contact who owns a Seeker gets a badge from their Genesis Token.
+type_into 'contact-name' 'Seeker%sfriend'
+type_into 'contact-address' "$SEEKER_OWNER"
+tap 'contact-save'
+sleep 2
+scroll_down
+if wait_for 'Seeker #20' 45; then step "Seeker badge on a contact"; else fail "Seeker badge"; fi
+shot 07b-seeker-contact
 
 # 4. Try to send to the lookalike that drained the wallet.
 back_home
