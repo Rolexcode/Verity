@@ -94,3 +94,10 @@ jobs:
         with:
           name: emulator-evidence
           path: e2e-out/
+                - name: Publish the screenshots
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view screenshots >/dev/null 2>&1 || gh release create screenshots --title "Screenshots" --notes "Screens from the latest emulator run." --prerelease
+          gh release upload screenshots e2e-out/*.png e2e-out/run.mp4 --clobber
