@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Doublecheck",
-    "slug": "doublecheck",
+    "name": "Verity",
+    "slug": "verity",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "doublecheck",
+    "scheme": "verity",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -17,11 +17,9 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
-      ],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false,
-      "package": "com.rolexcode.doublecheck"
+      "package": "com.rolexcode.verity"
     },
     "web": {
       "output": "static",

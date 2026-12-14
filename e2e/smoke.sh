@@ -4,7 +4,8 @@
 set -uo pipefail
 
 ADB="${ADB:-adb}"
-APP=com.rolexcode.doublecheck
+APP=com.rolexcode.verity
+APK="${APK:-$(ls -1 *.apk 2>/dev/null | grep -v fakewallet | head -1)}"
 FW=com.solana.mobilewalletadapter.fakewallet
 OUT=e2e-out
 SNAP="$OUT/ui.xml"
@@ -32,7 +33,7 @@ tap() {
 }
 shot() { $ADB exec-out screencap -p > "$OUT/$1.png"; }
 
-$ADB install -r doublecheck.apk || { echo "FAIL: app install"; exit 1; }
+$ADB install -r "$APK" || { echo "FAIL: app install"; exit 1; }
 $ADB install -r fakewallet-v1-debug.apk || { echo "FAIL: fakewallet install"; exit 1; }
 
 $ADB shell screenrecord --time-limit 170 /sdcard/run.mp4 &
