@@ -23,13 +23,29 @@ wait_for() {
   while [ "$SECONDS" -lt "$end" ]; do snap; has "$1" && return 0; sleep 1; done
   return 1
 }
+# Looks for text further down the screen as well, for results that land below the fold.
+wait_below() {
+  local end=$(( SECONDS + ${2:-30} ))
+  while [ "$SECONDS" -lt "$end" ]; do
+    wait_for "$1" 4 && return 0
+    scroll_down
+  done
+  return 1
+}
 center() {
   grep -E -- "$1" "$SNAP" | head -1 \
     | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\].*/\1 \2 \3 \4/p' \
     | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
 }
-scroll_down() { $ADB shell input swipe 540 1500 540 700 300; sleep 1; }
-scroll_up() { $ADB shell input swipe 540 700 540 1500 300; sleep 1; }
+# The CI emulator is 320x640, so swipes are sized from the real screen.
+read -r SCREEN_W SCREEN_H < <($ADB shell wm size | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)
+SCREEN_W=${SCREEN_W:-1080}
+SCREEN_H=${SCREEN_H:-2340}
+MID_X=$(( SCREEN_W / 2 ))
+LOW_Y=$(( SCREEN_H * 3 / 4 ))
+HIGH_Y=$(( SCREEN_H / 3 ))
+scroll_down() { $ADB shell input swipe $MID_X $LOW_Y $MID_X $HIGH_Y 300; sleep 1; }
+scroll_up() { $ADB shell input swipe $MID_X $HIGH_Y $MID_X $LOW_Y 300; sleep 1; }
 tap() {
   local c i
   for i in 1 2 3 4; do
@@ -92,7 +108,7 @@ tap 'text="Trusted contacts"'
 type_into 'contact-name' 'Gate.io%sdeposit'
 type_into 'contact-address' "$GATE_REAL"
 tap 'contact-save'
-if wait_for 'text="1 saved"' 10; then step "contact saved"; else fail "contact saved"; fi
+if wait_below 'text="1 saved"' 15; then step "contact saved"; else fail "contact saved"; fi
 shot 07-contacts
 
 # 3b. A contact who owns a Seeker gets a badge from their Genesis Token.
@@ -100,8 +116,7 @@ type_into 'contact-name' 'Seeker%sfriend'
 type_into 'contact-address' "$SEEKER_OWNER"
 tap 'contact-save'
 sleep 2
-scroll_down
-if wait_for 'Seeker #20' 45; then step "Seeker badge on a contact"; else fail "Seeker badge"; fi
+if wait_below 'Seeker #20' 45; then step "Seeker badge on a contact"; else fail "Seeker badge"; fi
 shot 07b-seeker-contact
 
 # 4. Try to send to the lookalike that drained the wallet.
